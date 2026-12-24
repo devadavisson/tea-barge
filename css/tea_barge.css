@@ -1,0 +1,629 @@
+/* The Tea Barge, v2
+   ------------------------------------------------------------
+   The look is the approved tin-label cards
+   (cards/designs/tea_cards_1_to_14_tin_label.html) and the Label
+   Shelf design built from them. The page is the shelf paper;
+   everything on it is a printed thing with edges: a label, a
+   slip, an index card, a framed print. Seal red is the one loud
+   colour, in small round doses. Where the style sheet and the
+   cards differ, the cards win (site map 2.2).
+   Pages are always cream: nothing in this file is dark, and there
+   is no colour-scheme media query anywhere.
+   Class names keep the yo- prefix (they name the shapes in
+   the templates); every colour comes from the tb- variables.
+   ------------------------------------------------------------ */
+
+:root {
+  color-scheme: light;               /* with <meta name="color-scheme" content="light only"> on every page */
+
+  /* from the approved cards (canonical) */
+  --tb-ground:     #e8dcc2;  /* Paper, deep: the page (the shelf paper) */
+  --tb-paper:      #f3ead8;  /* Paper: a tin label, a card, the header label */
+  --tb-bare:       #fcf4e3;  /* Bare paper: index cards, guest slips, the mount behind a painting */
+  --tb-ink:        #2b2a2e;  /* body text (11.9:1 on paper) */
+  --tb-ink-soft:   #4a4a52;  /* secondary text */
+  --tb-slate:      #3d4c5a;  /* frames, rules, top rows, nav (7.4:1) */
+  --tb-night:      #1f2a36;  /* tea names and titles: a colour of type, never a ground */
+  --tb-fog:        #8fa1ad;  /* dashed dividers, ruled lines: decoration only */
+  --tb-amber:      #e0a24a;  /* the riding light, the steam glow: decoration only */
+  --tb-amber-soft: #f2c98a;  /* highlight washes behind "this week" */
+  --tb-lantern:    #b8432f;  /* the lantern, and only the lantern */
+  --tb-seal:       #a3372a;  /* seals, glossary words, links (5.6:1) */
+  --tb-seal-ink:   #f6e7d6;  /* lettering on a seal */
+
+  /* accents from the style sheet, used only where the cards have no colour */
+  --tb-copper:      #B86B3B; /* Copper: the kettle; hover underline on links, the "this week" ribbon edge. Decoration only (3.4:1) */
+  --tb-copper-ink:  #8a4f2c; /* copper as text, if ever needed (5.4:1) */
+  --tb-spring:      #8FA876; /* Spring Green: spring's rules and week-number rings. Decoration only */
+  --tb-spring-ink:  #566a44; /* spring's week numbers as text (5.0:1) */
+  --tb-rust:        #A65332; /* Autumn Rust: autumn's rules and rings */
+  --tb-rust-ink:    #8f4a2b; /* autumn's week numbers as text (5.5:1) */
+
+  /* derived, not colours of their own */
+  --tb-slate-soft: rgba(61, 76, 90, .4);   /* the cards' dashed side-column divider */
+  --tb-accent:     var(--tb-slate);
+  --tb-accent-ink: var(--tb-slate);
+
+  /* type: the cards' own four faces */
+  --tb-body:  'Cormorant Garamond', Georgia, serif;
+  --tb-title: 'IM Fell English SC', 'IM Fell English', Georgia, serif;
+  --tb-name:  'IM Fell English', Georgia, serif;
+  --tb-hand:  'Caveat', cursive;
+
+  /* size (site map 2.7) */
+  --tb-text: 720px;    /* reading column */
+  --tb-wide: 1100px;   /* widest a page gets */
+  --tb-card: 520px;    /* widest one label gets */
+}
+.season-winter { --tb-accent: var(--tb-slate);  --tb-accent-ink: var(--tb-slate); }
+.season-spring { --tb-accent: var(--tb-spring); --tb-accent-ink: var(--tb-spring-ink); }
+.season-summer { --tb-accent: var(--tb-amber);  --tb-accent-ink: #7e663b; }   /* the summer ink, kept */
+.season-autumn { --tb-accent: var(--tb-rust);   --tb-accent-ink: var(--tb-rust-ink); }
+
+/* ---------- base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; background: var(--tb-ground); }
+body.yo-body {
+  margin: 0;
+  background: var(--tb-ground);
+  color: var(--tb-ink);
+  font-family: var(--tb-body);
+  font-size: 18px; line-height: 1.5;
+}
+.yo-body img { max-width: 100%; height: auto; display: block; }   /* the whole painting, never cropped */
+.yo-body a { color: var(--tb-seal); text-decoration-color: var(--tb-fog); text-underline-offset: 3px; }
+.yo-body a:hover { text-decoration-color: var(--tb-copper); }
+.yo-body a:focus-visible { outline: 2px solid var(--tb-slate); outline-offset: 3px; }
+:where(.yo-body) :where(h1, h2, h3) { font-weight: 400; color: var(--tb-night); margin: 0; }
+:where(.yo-body) :where(p) { margin: 0 0 12px; }
+.yo-body em { color: var(--tb-slate); }
+.yo-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+.yo-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.yo-skip {
+  position: absolute; left: -999px; top: 0; z-index: 100;
+  background: var(--tb-bare); color: var(--tb-slate); padding: 8px 12px; border: 1px solid var(--tb-slate);
+}
+.yo-skip:focus { left: 8px; top: 8px; }
+
+.yo-main { max-width: var(--tb-text); margin: 0 auto; padding: 0 16px 40px; }
+.yo-main--wide { max-width: var(--tb-wide); }
+.yo-main--print { max-width: var(--tb-wide); padding-top: 24px; padding-bottom: 0; }
+.yo-main--square { max-width: 680px; }
+.yo-main--home { max-width: var(--tb-wide); padding-top: 28px; }
+
+/* ---------- the bar: wordmark and small-caps tabs, a slate rule ---------- */
+.yo-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 0 20px;
+  max-width: var(--tb-wide); margin: 0 auto;
+  padding: 8px 16px 4px;
+  border-bottom: 2px solid var(--tb-slate);
+  font-family: var(--tb-title); letter-spacing: .08em; line-height: 1.3;
+}
+.yo-body .yo-bar__home {
+  font-size: 22px; letter-spacing: .06em; color: var(--tb-night); text-decoration: none;
+  white-space: nowrap; min-height: 44px; display: inline-flex; align-items: center;
+}
+.yo-bar__list { display: flex; flex-wrap: wrap; gap: 0 18px; margin: 0; padding: 0; list-style: none; }
+.yo-bar__list a {
+  display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; color: var(--tb-slate);
+  text-decoration: none; border-bottom: 1px solid transparent; white-space: nowrap;
+}
+.yo-body .yo-bar__list a:hover, .yo-bar__list a:focus-visible { border-bottom-color: var(--tb-copper); }
+.yo-bar__list a[aria-current="page"], .yo-bar__home[aria-current="page"] { border-bottom: 1px solid var(--tb-seal); }
+
+/* the trail under the bar */
+.yo-trail {
+  max-width: var(--tb-wide); margin: 0 auto; padding: 10px 16px 0;
+  font-family: var(--tb-title); font-size: 13px; letter-spacing: .12em; color: var(--tb-ink-soft);
+}
+.yo-trail a { color: var(--tb-slate); text-decoration: none; border-bottom: 1px solid var(--tb-fog); }
+.yo-trail span[aria-hidden] { padding: 0 6px; color: var(--tb-fog); }
+
+/* ---------- page heads ---------- */
+.yo-head { text-align: center; padding: 30px 0 12px; }
+.yo-head h1 {
+  font-family: var(--tb-title); font-size: clamp(34px, 7vw, 56px); line-height: 1.05; letter-spacing: .06em;
+}
+.yo-head .yo-kicker { margin: 6px 0 0; font-family: var(--tb-name); font-style: italic; color: var(--tb-ink-soft); font-size: 19px; }
+.yo-h2 {
+  margin: 40px 0 10px;
+  font-family: var(--tb-title); font-size: 26px; letter-spacing: .1em; color: var(--tb-slate);
+  padding-bottom: 4px; border-bottom: 1px solid var(--tb-accent);
+}
+.yo-h2--center { text-align: center; border-bottom: 0; }
+.yo-lead { font-family: var(--tb-name); font-style: italic; color: var(--tb-ink-soft); font-size: 19px; line-height: 1.4; }
+
+/* ---------- the label: copied from the card's CSS (.c / .frame / .top) ---------- */
+.yo-label {
+  position: relative; width: 100%; max-width: var(--tb-card);
+  margin: 0 auto 36px;
+  background: var(--tb-paper); padding: 14px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .12);
+}
+.yo-label__frame {
+  border: 2px solid var(--tb-slate); outline: 1px solid var(--tb-slate); outline-offset: 4px;
+  padding: 18px 20px 16px;
+}
+.yo-label__top {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 6px; flex-wrap: wrap;
+  border-bottom: 1px solid var(--tb-slate); padding-bottom: 6px; margin-bottom: 12px;
+  font-family: var(--tb-title); color: var(--tb-slate); font-size: 14px; letter-spacing: .12em;
+}
+.yo-label__name {
+  font-family: var(--tb-name); font-size: 34px; line-height: 1.1; text-align: center; color: var(--tb-night); margin: 0 0 2px;
+}
+.yo-label__orig { text-align: center; font-style: italic; color: var(--tb-ink-soft); margin: 0 0 12px; }
+.yo-label__cols { display: grid; grid-template-columns: 150px 1fr; gap: 18px; }
+.yo-label__side { border-right: 1px dashed var(--tb-slate-soft); padding-right: 14px; }
+.yo-label__side svg { width: 140px; height: 120px; display: block; margin: 0 auto 8px; }
+.yo-label__side dl { margin: 0; font-size: 14px; }
+.yo-label__side dt { font-family: var(--tb-name); font-style: italic; color: var(--tb-seal); font-size: 16px; }
+.yo-label__side dd { margin: 0 0 8px; color: var(--tb-ink-soft); }
+.yo-label__text p { font-size: 17px; line-height: 1.45; margin: 0 0 9px; }
+.yo-label__bottom {
+  margin-top: 10px; border-top: 1px solid var(--tb-slate); padding-top: 6px;
+  text-align: center; font-family: var(--tb-hand); font-size: 19px; color: var(--tb-slate);
+}
+.yo-draft {
+  display: inline-block; margin-left: 6px; font-family: var(--tb-hand); font-size: 17px;
+  color: var(--tb-seal); opacity: .6; transform: rotate(-4deg); letter-spacing: .04em;
+}
+a.yo-label__open {
+  display: flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 8px;
+  font-family: var(--tb-title); font-size: 13px; letter-spacing: .12em; color: var(--tb-slate);
+  text-decoration: none; border-top: 1px dashed var(--tb-slate-soft);
+}
+
+/* the shelf: labels stand on the shelf paper, a slate shelf edge above and below */
+.yo-shelfband {
+  border-top: 1px solid var(--tb-slate-soft); border-bottom: 1px solid var(--tb-slate-soft);
+  padding: 36px 16px 20px; margin: 20px 0;
+}
+.yo-shelf {
+  max-width: var(--tb-wide); margin: 0 auto; padding: 0; list-style: none;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); gap: 36px 24px;
+  justify-items: center;
+}
+.yo-shelf > li { width: 100%; max-width: var(--tb-card); }
+.yo-shelf .yo-label { margin-bottom: 0; }
+
+/* the seal: the one tilted, playful thing, and the only thing with the rough filter */
+.yo-seal {
+  position: absolute; bottom: 30px; right: 30px;
+  display: flex; align-items: center; justify-content: center;
+  width: 52px; height: 52px; border-radius: 50%;
+  background: var(--tb-seal); color: var(--tb-seal-ink);
+  font-family: var(--tb-title); font-size: 12px; line-height: 1; text-align: center;
+  transform: rotate(-8deg);
+  box-shadow: inset 0 0 0 3px rgba(246, 231, 214, .35);
+  filter: url(#yo-rough);
+}
+.yo-seal--small { font-size: 10px; }
+.yo-seal--inline { position: static; flex: none; margin: 0 0 0 8px; width: 54px; height: 54px; font-size: 12px; }
+.yo-seal--inline.yo-seal--small { font-size: 10px; }
+/* Batch H: the new shelf (Nos. 15 to 24, the special, the wall card) sets each seal's lettering as drawn
+   on the approved v3 sheet: its size, its face, and one line */
+.yo-seal--s13, .yo-seal--inline.yo-seal--s13 { font-size: 13px; }
+.yo-seal--s11, .yo-seal--inline.yo-seal--s11 { font-size: 11px; letter-spacing: 0; }
+.yo-seal--s18, .yo-seal--inline.yo-seal--s18 { font-size: 18px; }
+.yo-seal--s20, .yo-seal--inline.yo-seal--s20 { font-size: 20px; }
+.yo-seal--s22, .yo-seal--inline.yo-seal--s22 { font-size: 22px; }
+.yo-seal--s24, .yo-seal--inline.yo-seal--s24 { font-size: 24px; }
+.yo-seal--s26, .yo-seal--inline.yo-seal--s26 { font-size: 26px; }
+.yo-seal--fell { font-family: var(--tb-name); }
+.yo-seal--georgia { font-family: Georgia, serif; }
+.yo-seal--nowrap { white-space: nowrap; }
+
+/* ---------- the header label (home) ---------- */
+.tb-head { max-width: 1000px; margin: 0 auto; }
+.tb-head .yo-label { max-width: none; margin-bottom: 40px; }
+.tb-head .yo-label__frame { padding: 14px 20px 20px; }
+.tb-head .yo-label__top { margin-bottom: 8px; padding-right: 64px; }   /* the seal sits over the corner, never over the words */
+.tb-wordmark {
+  font-family: var(--tb-title); font-weight: 400; letter-spacing: .06em;
+  font-size: clamp(34px, 7vw, 56px); line-height: 1.05; text-align: center; color: var(--tb-night);
+  margin: 10px 0 0;
+}
+.yo-underline { text-align: center; font-family: var(--tb-name); font-style: italic; font-size: 20px; color: var(--tb-ink-soft); margin: 6px auto 16px; max-width: 30em; }
+.tb-seal--head {
+  top: -14px; right: -14px; bottom: auto;
+  width: 72px; height: 72px; font-size: 14px; line-height: 1.05;
+}
+
+/* ---------- a painting is a print mounted in a label (site map 2.5) ---------- */
+.tb-print { margin: 0; }
+.tb-print--framed { max-width: none; margin: 0 auto 8px; }
+.tb-mount { display: block; background: var(--tb-bare); padding: 16px; }
+.tb-mount img { width: 100%; height: auto; }   /* the painting's own deckle melts into the bare paper */
+.tb-print figcaption {
+  margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--tb-fog);
+  text-align: center; font-family: var(--tb-name); font-style: italic; color: var(--tb-ink-soft); font-size: 17px;
+}
+
+/* ---------- a slip: bare paper, a 1px slate edge, no double frame ---------- */
+.yo-slip {
+  position: relative; max-width: 560px; margin: 28px auto;
+  background: var(--tb-bare); border: 1px solid var(--tb-slate);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .1);
+  padding: 16px 20px 14px;
+}
+.yo-slip__inner { padding: 0; }
+.yo-slip__tag {
+  display: block; margin: 0 0 6px;
+  font-family: var(--tb-hand); font-size: 22px; line-height: 1.1; color: var(--tb-seal); transform: rotate(-1.5deg); transform-origin: left;
+}
+.yo-slip h1, .yo-slip h2, .yo-slip h3 { font-family: var(--tb-name); font-size: 34px; line-height: 1.1; color: var(--tb-night); }
+.yo-slip__orig { font-style: italic; color: var(--tb-ink-soft); margin: 0 0 10px; }
+.yo-slip p { margin: 0 0 10px; }
+.yo-slip__brew { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--tb-fog); font-family: var(--tb-name); font-style: italic; color: var(--tb-slate); }
+.yo-slip__foot { margin-top: 10px; font-size: 15px; color: var(--tb-ink-soft); line-height: 1.35; }
+
+/* ---------- a tin page ---------- */
+.yo-pager {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  font-family: var(--tb-title); font-size: 14px; letter-spacing: .1em; padding: 4px 0;
+}
+.yo-pager a { text-decoration: none; border-bottom: 1px solid var(--tb-fog); color: var(--tb-slate); display: inline-flex; align-items: center; min-height: 44px; }
+.yo-section { margin: 0 0 8px; }
+.yo-section p { margin: 0 0 12px; }
+
+.yo-table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 16px; line-height: 1.35; }
+.yo-table th, .yo-table td { text-align: left; vertical-align: top; padding: 7px 10px 7px 0; border-bottom: 1px dashed var(--tb-fog); }
+.yo-table thead th {
+  font-family: var(--tb-title); font-weight: 400; font-size: 13px; letter-spacing: .12em; color: var(--tb-slate);
+  border-bottom: 1px solid var(--tb-slate);
+}
+.yo-table tbody th { font-family: var(--tb-name); font-style: italic; font-weight: 400; color: var(--tb-seal); width: 4.5em; }
+.yo-conf { font-style: italic; color: var(--tb-ink-soft); font-size: 14px; }
+
+.yo-words { margin: 6px 0 12px; }
+.yo-words div { display: flex; flex-wrap: wrap; gap: 0 10px; padding: 4px 0; border-bottom: 1px dashed var(--tb-fog); }
+.yo-words dt { font-family: var(--tb-name); font-style: italic; color: var(--tb-seal); }
+.yo-words dd { margin: 0; color: var(--tb-ink-soft); }
+.yo-words dt span { color: var(--tb-ink-soft); font-style: normal; }
+
+.yo-sources { font-size: 15px; line-height: 1.4; color: var(--tb-ink-soft); padding-left: 20px; margin: 6px 0 0; overflow-wrap: anywhere; }
+.yo-sources li { margin-bottom: 4px; }
+
+.yo-weeklist { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 6px 0 0; padding: 0; list-style: none; font-size: 16px; }
+.yo-weeklist a { text-decoration: none; border-bottom: 1px solid var(--tb-fog); }
+.yo-weeklist b { font-family: var(--tb-title); font-weight: 400; letter-spacing: .06em; color: var(--tb-accent-ink); }
+
+/* ---------- seasons and weeks ---------- */
+.yo-seasonnote { text-align: center; font-size: 18px; margin: 14px auto 0; max-width: 34em; }
+.yo-week { padding: 22px 0 18px; border-bottom: 1px solid var(--tb-accent); scroll-margin-top: 12px; }
+.yo-week__head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.yo-week__n { font-family: var(--tb-name); font-size: 40px; line-height: 1; color: var(--tb-accent-ink); }
+.yo-week__kind { margin: 6px 0 0; font-family: var(--tb-title); font-size: 13px; letter-spacing: .14em; color: var(--tb-slate); }
+.yo-else { display: block; }
+.yo-week__dates { font-family: var(--tb-title); font-size: 14px; letter-spacing: .12em; color: var(--tb-ink-soft); }
+.yo-week h3 { font-family: var(--tb-name); font-size: 28px; line-height: 1.15; margin: 4px 0 8px; }
+.yo-week h3 a { text-decoration: none; color: var(--tb-night); border-bottom: 1px solid var(--tb-fog); }
+.yo-week dl { margin: 0; }
+.yo-week dt {
+  font-family: var(--tb-title); font-size: 13px; letter-spacing: .14em; color: var(--tb-slate); margin-top: 8px;
+}
+.yo-week dd { margin: 0; }
+.yo-week__links { margin: 10px 0 0; font-size: 15px; font-family: var(--tb-title); letter-spacing: .08em; }
+.yo-week__links a { margin-right: 14px; text-decoration: none; border-bottom: 1px solid var(--tb-fog); display: inline-flex; align-items: center; min-height: 44px; }
+.yo-week__pager { display: flex; justify-content: space-between; margin-top: 4px; font-size: 14px; color: var(--tb-ink-soft); }
+.yo-week__pager a { text-decoration: none; border-bottom: 1px solid var(--tb-fog); display: inline-flex; align-items: center; min-height: 44px; }
+.yo-guesttag {
+  display: inline-block; font-family: var(--tb-hand); font-size: 20px; color: var(--tb-seal); transform: rotate(-1.5deg);
+}
+.yo-week.yo-now { box-shadow: -6px 0 0 -3px var(--tb-copper); padding-left: 10px; background: rgba(242, 201, 138, .22); }
+
+/* the four season tiles: small labels, each painting mounted on bare paper */
+.yo-seasons { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px 24px; margin: 18px 0 8px; padding: 0; list-style: none; }
+.yo-seasons a {
+  display: block; height: 100%; text-decoration: none; color: var(--tb-ink);
+  background: var(--tb-paper); padding: 10px; box-shadow: 0 2px 10px rgba(0, 0, 0, .12);
+  border: 2px solid var(--tb-slate); outline: 1px solid var(--tb-slate); outline-offset: -8px;
+}
+.yo-seasons a:hover { box-shadow: 0 3px 14px rgba(0, 0, 0, .18); }
+.yo-seasons .tb-mount { padding: 10px; margin: 6px; }
+.yo-seasons__name { display: block; margin: 6px 12px 0; font-family: var(--tb-name); font-size: 28px; line-height: 1.1; color: var(--tb-night); }
+.yo-seasons__weeks { display: block; margin: 2px 12px 0; font-family: var(--tb-title); font-size: 13px; letter-spacing: .12em; color: var(--tb-accent-ink); }
+.yo-seasons__tin { display: block; margin: 2px 12px 8px; font-size: 16px; color: var(--tb-ink-soft); padding-top: 4px; border-top: 1px dashed var(--tb-fog); }
+
+/* the 52-week table */
+.yo-year { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.3; margin: 10px 0 0; }
+.yo-year th, .yo-year td { text-align: left; vertical-align: top; padding: 8px 8px 8px 0; border-bottom: 1px dashed var(--tb-fog); }
+.yo-year thead th { font-family: var(--tb-title); font-weight: 400; font-size: 13px; letter-spacing: .12em; color: var(--tb-slate); border-bottom: 1px solid var(--tb-slate); }
+.yo-year .yo-year__n { font-family: var(--tb-name); font-size: 20px; color: var(--tb-accent-ink); width: 2.4em; }
+.yo-year .yo-year__dates { white-space: nowrap; color: var(--tb-ink-soft); font-size: 15px; }
+.yo-year .yo-year__date { color: var(--tb-ink-soft); font-size: 15px; font-style: italic; }
+.yo-year tr.yo-now td, .yo-year tr.yo-now th { background: var(--tb-bare); border-top: 2px solid var(--tb-slate); border-bottom: 2px solid var(--tb-slate); }
+.yo-year tr.yo-now th:first-child, .yo-year tr.yo-now td:first-child { border-left: 4px solid var(--tb-copper); padding-left: 6px; }
+.yo-year tr.yo-now td:last-child { border-right: 2px solid var(--tb-slate); }
+.yo-year tr.yo-season th { background: transparent; }
+
+/* ---------- the home page ---------- */
+/* this week's tea: a small tin label */
+.yo-thisweek {
+  position: relative; max-width: 480px; margin: 0 auto; padding: 14px;
+  background: var(--tb-paper); box-shadow: 0 2px 10px rgba(0, 0, 0, .12);
+  text-align: center;
+}
+.yo-thisweek::before {
+  content: ""; position: absolute; inset: 14px; pointer-events: none;
+  border: 2px solid var(--tb-slate); outline: 1px solid var(--tb-slate); outline-offset: 4px;
+}
+.yo-thisweek > * { position: relative; margin-left: 20px; margin-right: 20px; }
+.yo-thisweek__kicker {
+  font-family: var(--tb-title); font-size: 14px; letter-spacing: .12em; color: var(--tb-slate);
+  margin: 12px 20px 10px; padding: 5px 0 4px;
+  background: var(--tb-amber-soft);                 /* the highlight wash behind "this week" */
+  border-left: 3px solid var(--tb-copper); border-right: 3px solid var(--tb-copper);   /* the ribbon edge */
+  border-bottom: 1px solid var(--tb-slate);
+}
+.yo-thisweek__tea { font-family: var(--tb-name); font-size: 34px; line-height: 1.1; margin-top: 0; margin-bottom: 0; }
+.yo-thisweek__tea a { color: var(--tb-night); text-decoration: none; }
+.yo-thisweek__dates { font-family: var(--tb-title); font-size: 13px; letter-spacing: .12em; color: var(--tb-accent-ink); margin-top: 4px; margin-bottom: 8px; }
+.yo-thisweek__why { margin-bottom: 8px; }
+.yo-thisweek__brew { font-style: italic; color: var(--tb-ink-soft); font-size: 16px; margin-bottom: 0; padding-top: 6px; border-top: 1px dashed var(--tb-fog); }
+.yo-thisweek__go {
+  display: inline-flex; align-items: center; min-height: 44px; margin-top: 4px; margin-bottom: 8px;
+  font-family: var(--tb-title); font-size: 13px; letter-spacing: .12em;
+}
+.yo-thisweek__hand { font-family: var(--tb-hand); font-size: 18px; color: var(--tb-seal); }
+
+/* the doors: tin-style tiles */
+.yo-doors {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px 22px;
+  max-width: var(--tb-text); margin: 44px auto 0; padding: 0; list-style: none;
+}
+.yo-doors a {
+  display: block; height: 100%; min-height: 44px; padding: 20px 20px 16px; text-decoration: none; color: var(--tb-ink);
+  background: var(--tb-paper); box-shadow: 0 2px 10px rgba(0, 0, 0, .12);
+  border: 2px solid var(--tb-slate); outline: 1px solid var(--tb-slate); outline-offset: -8px;
+}
+.yo-doors a:hover { box-shadow: 0 3px 14px rgba(0, 0, 0, .18); }
+.yo-doors b { display: block; font-family: var(--tb-name); font-weight: 400; font-size: 28px; line-height: 1.1; color: var(--tb-night); padding-bottom: 6px; border-bottom: 1px solid var(--tb-slate); }
+.yo-doors span { display: block; margin-top: 6px; font-style: italic; color: var(--tb-ink-soft); font-size: 17px; line-height: 1.35; }
+.yo-kettle { text-align: center; font-family: var(--tb-hand); font-size: 22px; color: var(--tb-slate); margin: 34px 0 0; }
+
+.yo-lanternfoot { text-align: center; margin: 24px auto 0; max-width: 28em; }
+.yo-lanternfoot a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
+.yo-lanternfoot svg { width: 26px; height: 36px; margin: 0 auto; }
+.yo-lanternfoot p { font-style: italic; color: var(--tb-ink-soft); margin: 0; }
+
+/* the lantern page */
+.yo-lanternline { text-align: center; font-family: var(--tb-name); font-style: italic; font-size: 24px; line-height: 1.3; color: var(--tb-night); max-width: 24em; margin: 22px auto 0; }
+
+/* ---------- the footer ---------- */
+.yo-foot { text-align: center; padding: 16px 16px 40px; border-top: 2px solid var(--tb-slate); max-width: var(--tb-wide); margin: 32px auto 0; }
+.yo-foot svg { width: 20px; height: 28px; margin: 0 auto 4px; }
+.yo-foot__times { font-family: var(--tb-title); font-size: 14px; letter-spacing: .12em; color: var(--tb-ink-soft); margin: 0 0 4px; }
+.yo-foot__hand { font-family: var(--tb-hand); font-size: 24px; color: var(--tb-ink-soft); margin: 0; }
+
+/* ---------- the pourers ---------- */
+.yo-pourer__title { font-family: var(--tb-name); font-size: clamp(34px, 9vw, 52px); line-height: 1.1; text-align: center; }
+.yo-pourer__meaning { text-align: center; font-style: italic; color: var(--tb-ink-soft); font-size: 20px; margin: 4px 0 0; }
+.yo-pourer__place { text-align: center; font-family: var(--tb-title); letter-spacing: .12em; font-size: 14px; color: var(--tb-slate); margin: 4px 0 0; }
+.yo-pourer__tins { text-align: center; margin: 12px 0 0; font-family: var(--tb-title); letter-spacing: .08em; font-size: 14px; }
+.yo-pourer__tins a { margin: 0 8px; display: inline-flex; align-items: center; min-height: 44px; }
+.yo-pourlist { margin: 18px 0 0; padding: 0; list-style: none; display: grid; gap: 16px; }
+.yo-pourlist li { background: var(--tb-bare); border: 1px solid var(--tb-slate); box-shadow: 0 2px 8px rgba(0, 0, 0, .08); }
+.yo-pourlist a { display: block; padding: 12px 16px; text-decoration: none; color: var(--tb-ink); }
+.yo-pourlist b { display: block; font-family: var(--tb-name); font-weight: 400; font-size: 26px; line-height: 1.15; color: var(--tb-night); }
+.yo-pourlist i { color: var(--tb-ink-soft); }
+.yo-pourlist small { display: block; font-family: var(--tb-title); font-size: 12px; letter-spacing: .12em; color: var(--tb-slate); margin-top: 2px; }
+
+/* a grid of slips (guests index) */
+.yo-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 16px; margin: 16px 0 0; padding: 0; list-style: none; }
+.yo-tiles a { display: block; height: 100%; padding: 12px 14px; text-decoration: none; color: var(--tb-ink); background: var(--tb-bare); border: 1px solid var(--tb-slate); box-shadow: 0 2px 8px rgba(0, 0, 0, .08); }
+.yo-tiles b { display: block; font-family: var(--tb-name); font-weight: 400; font-size: 24px; line-height: 1.15; color: var(--tb-night); }
+.yo-tiles i { color: var(--tb-ink-soft); }
+
+/* ---------- the counter card (a working card by the kettle) ---------- */
+.yo-ccards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 30px 22px; margin: 22px 0 0; padding: 0; list-style: none; justify-items: center; }
+.yo-ccards > li { width: 100%; max-width: var(--tb-card); }
+.yo-ccard {
+  position: relative; width: 100%; max-width: var(--tb-card); margin: 0 auto;
+  background: var(--tb-bare); padding: 10px; box-shadow: 0 2px 10px rgba(0, 0, 0, .1);
+}
+.yo-ccard__frame { border: 2px solid var(--tb-slate); outline: 1px solid var(--tb-slate); outline-offset: 3px; padding: 12px 14px 10px; }
+.yo-ccard__top {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  font-family: var(--tb-title); color: var(--tb-slate); font-size: 13px; letter-spacing: .12em;
+  border-bottom: 1px solid var(--tb-slate); padding-bottom: 5px;
+}
+.yo-ccard__nameRow { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0 8px; }
+.yo-ccard__name { font-family: var(--tb-name); font-size: 28px; line-height: 1.1; color: var(--tb-night); }
+.yo-ccard__draw { width: 90px; height: 63px; flex: none; }
+.yo-nums { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin: 0 0 10px; padding: 0; list-style: none; }
+.yo-num {
+  border: 1px solid var(--tb-slate); padding: 5px 2px 4px; text-align: center; min-width: 0;
+  display: flex; flex-direction: column; justify-content: center; min-height: 64px;
+}
+.yo-num b { display: block; font-family: var(--tb-name); font-weight: 400; font-size: 19px; line-height: 1.05; color: var(--tb-night); overflow-wrap: anywhere; }
+.yo-num i { display: block; font-style: normal; font-size: 12px; line-height: 1.1; color: var(--tb-ink-soft); }
+.yo-num u { display: block; text-decoration: none; font-size: 12px; line-height: 1.1; color: var(--tb-ink-soft); }
+.yo-num span { display: block; margin-top: 3px; font-family: var(--tb-title); font-size: 10px; letter-spacing: .12em; color: var(--tb-slate); }
+.yo-num--hand b { font-family: var(--tb-hand); font-size: 20px; color: var(--tb-seal); }
+.yo-steps { margin: 0 0 8px; padding-left: 20px; font-size: 16px; line-height: 1.3; }
+.yo-steps li { margin-bottom: 2px; }
+.yo-pourit { margin: 0 0 8px; padding: 5px 0 0; border-top: 1px dashed var(--tb-fog); font-size: 16px; line-height: 1.3; }
+.yo-pourit strong { font-family: var(--tb-title); font-weight: 400; font-size: 12px; letter-spacing: .12em; color: var(--tb-seal); margin-right: 4px; }
+.yo-ccard__foot { display: flex; justify-content: center; text-align: center; align-items: baseline; gap: 8px; flex-wrap: wrap; border-top: 1px solid var(--tb-slate); padding-top: 5px; font-size: 13px; line-height: 1.25; color: var(--tb-ink-soft); }
+.yo-ccard__hand { font-family: var(--tb-hand); font-size: 18px; color: var(--tb-slate); width: 100%; text-align: center; }
+
+.yo-printlink { text-align: center; margin: 14px 0 0; }
+.yo-printlink a { display: inline-flex; align-items: center; min-height: 44px; }
+.yo-button {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--tb-slate); color: var(--tb-slate);
+  font-family: var(--tb-title); font-size: 14px; letter-spacing: .1em; text-decoration: none; background: var(--tb-paper); cursor: pointer;
+}
+.yo-body a.yo-button { color: var(--tb-slate); }
+.yo-button:hover { background: var(--tb-bare); }
+
+/* the print sheet: two to a page, cut lines */
+.yo-sheet { margin: 22px auto 0; padding: 0; list-style: none; display: grid; grid-template-columns: minmax(0, 148mm); justify-content: center; gap: 0; }   /* no sideways scroll on a phone */
+.yo-cut {
+  width: 148mm; max-width: 100%; margin: 0 auto; padding: 4mm;
+  border: 1px dashed var(--tb-fog); position: relative;
+}
+.yo-cut::after {
+  content: "cut here"; position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%);
+  background: var(--tb-ground); padding: 0 8px; font-family: var(--tb-hand); font-size: 14px; color: var(--tb-slate); line-height: 1;
+}
+.yo-cut .yo-ccard { box-shadow: none; max-width: none; }
+
+/* the kitchen-sense line and the pending-link marker */
+.yo-kitchen { margin: 0 0 6px; font-size: 14px; line-height: 1.3; color: var(--tb-ink-soft); }
+.yo-kitchen strong { font-family: var(--tb-title); font-weight: 400; font-size: 11px; letter-spacing: .12em; color: var(--tb-slate); margin-right: 4px; }
+.yo-pending { font-family: var(--tb-hand); font-size: 1.05em; color: var(--tb-seal); }
+
+/* ---------- picture slots, the five doors, the slips, This week, Come aboard, 404 ---------- */
+/* a slot with its painting is a print in a label (2.5); with none yet, the tin drawing on a bare mount */
+[hidden] { display: none !important; }   /* the This week page hides every week but today's */
+.tb-slot { margin: 18px auto 8px; }
+.tb-slot--drawing { max-width: 260px; margin: 8px auto 4px; }
+.tb-slot--drawing .tb-mount { padding: 10px 14px; border: 1px solid var(--tb-slate); box-shadow: 0 2px 8px rgba(0, 0, 0, .08); }
+.tb-slot--drawing svg { display: block; width: 100%; height: auto; max-height: 150px; }
+.tb-deckle img { clip-path: url(#tb-deckle); }   /* only for a render that came back without its own deckle */
+
+.yo-doors__wide { grid-column: 1 / -1; }
+.tb-slips { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; max-width: var(--tb-text); margin: 30px auto 0; padding: 0; list-style: none; }
+.tb-slips a {
+  display: block; height: 100%; min-height: 44px; padding: 12px 16px; text-decoration: none; color: var(--tb-ink);
+  background: var(--tb-bare); border: 1px solid var(--tb-slate); box-shadow: 0 2px 8px rgba(0, 0, 0, .08);
+}
+.tb-slips a:hover { box-shadow: 0 3px 12px rgba(0, 0, 0, .14); }
+.tb-slips svg { float: right; width: 20px; height: 28px; margin: 2px 0 0 8px; }
+.tb-slips b { display: block; font-family: var(--tb-name); font-weight: 400; font-size: 23px; line-height: 1.15; color: var(--tb-night); }
+.tb-slips span { display: block; margin-top: 4px; font-style: italic; color: var(--tb-ink-soft); font-size: 16px; line-height: 1.35; }
+.yo-thisweek__links { font-family: var(--tb-title); font-size: 13px; letter-spacing: .1em; margin: 8px 20px 0; }
+.yo-thisweek__links a { display: inline-flex; align-items: center; min-height: 44px; margin: 0 8px; }
+.yo-thisweek__links a[hidden] { display: none; }
+
+/* the lantern page: her mother's words, set as a quotation */
+.tb-lanternwords { max-width: 30em; margin: 26px auto 0; padding: 14px 20px 12px; background: var(--tb-bare); border: 1px solid var(--tb-slate); text-align: center; }
+.tb-lanternwords p { font-family: var(--tb-name); font-style: italic; font-size: 21px; line-height: 1.4; color: var(--tb-ink); margin: 0 0 8px; }
+.tb-lanternwords footer { font-family: var(--tb-hand); font-size: 20px; color: var(--tb-slate); }
+
+/* This week */
+.tb-tw__state { text-align: center; font-family: var(--tb-name); font-style: italic; font-size: 22px; color: var(--tb-night); margin: 18px auto 8px; }
+.tb-tw__state a[hidden] { display: none; }
+.tb-tw__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, var(--tb-card)); gap: 10px 34px; align-items: start; }
+.tb-tw__week .yo-week { border-bottom: 0; padding-top: 6px; }
+.tb-tw__week .yo-week.yo-now { box-shadow: none; background: transparent; padding-left: 0; }
+.tb-tw__side { display: grid; gap: 22px; }
+.tb-tw__side .yo-label, .tb-tw__side .yo-slip { margin-top: 0; margin-bottom: 0; }
+.tb-tw__slipname { font-family: var(--tb-name); font-size: 30px; line-height: 1.1; margin: 4px 0 6px; }
+.tb-tw__slipname a { color: var(--tb-night); text-decoration: none; border-bottom: 1px solid var(--tb-fog); }
+.tb-tw__painting .tb-mount { padding: 10px; }
+.tb-tw__table { margin-top: 8px; }
+.yo-week__plain { font-family: var(--tb-name); font-size: 24px; line-height: 1.2; margin: 6px 0 8px; }
+
+/* Come aboard and 404 */
+.tb-aboard h2 { margin-top: 18px; }
+.tb-notfound { text-align: center; }
+.tb-notfound p { font-size: 20px; }
+
+/* ---------- the one who pours on this barge (Dec 24): Will, from the illustrated style sheet ---------- */
+.tb-whopours { margin: 8px 0 0; font-family: var(--tb-title); font-size: 14px; letter-spacing: .08em; }
+.tb-whopours a { display: inline-flex; align-items: center; min-height: 44px; }
+.tb-slips__wide { grid-column: 1 / -1; }
+.yo-label.tb-slot--will-standing { max-width: 520px; margin-top: 8px; margin-bottom: 28px; }
+.tb-atwork { list-style: none; padding: 0; margin: 30px 0 10px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: center; }
+.tb-atwork .yo-label { margin: 0; padding: 7px; }
+.tb-atwork .yo-label__frame { padding: 0; border-width: 1px; outline-offset: 3px; }
+.tb-atwork .tb-mount { padding: 8px; }
+
+@media (max-width: 900px) {
+  .tb-tw__grid { grid-template-columns: 1fr; }
+  .tb-tw__side { max-width: var(--tb-card); margin: 0 auto; width: 100%; }
+}
+
+/* ---------- phones (below 560px everything is one column) ---------- */
+@media (max-width: 720px) {
+  .yo-seasons { gap: 18px 14px; }
+}
+@media (max-width: 560px) {
+  body.yo-body { font-size: 17px; }
+  .yo-bar { padding: 6px 12px 2px; gap: 0 14px; }
+  .yo-body .yo-bar__home { font-size: 20px; }
+  .yo-bar__list { gap: 0 14px; }
+  .yo-bar__list a { font-size: 14px; }
+  .yo-head { padding-top: 22px; }
+  .yo-h2 { font-size: 23px; }
+  .yo-main { padding-left: 12px; padding-right: 12px; }
+  .yo-main--home { padding-top: 22px; }
+  .yo-shelfband { padding: 28px 8px 12px; }
+  .yo-label { padding: 10px; }
+  .yo-label__frame { padding: 14px 12px 12px; }
+  .yo-label__top { font-size: 12px; }
+  .yo-label__name { font-size: 30px; }
+  .yo-label__cols { grid-template-columns: 1fr; }
+  .yo-label__side { border-right: 0; border-bottom: 1px dashed var(--tb-slate-soft); padding: 0 0 10px; }
+  .yo-seal { right: 24px; bottom: 24px; }
+  .yo-label__bottom { padding-right: 56px; text-align: left; }
+  .tb-head .yo-label__frame { padding: 10px 12px 14px; }
+  .tb-head .yo-label__top { padding-right: 46px; justify-content: flex-start; gap: 2px 14px; }
+  .tb-seal--head { width: 58px; height: 58px; font-size: 12px; right: -8px; top: -10px; }
+  .yo-underline { font-size: 18px; }
+  .tb-mount { padding: 10px; }
+  .yo-slip { padding: 12px 14px 10px; }
+  .yo-year .yo-year__dates { white-space: normal; }
+  .yo-year thead { display: none; }
+  .yo-year, .yo-year tbody, .yo-year tr, .yo-year td, .yo-year th { display: block; width: 100%; }
+  .yo-year tr { padding: 10px 0; border-bottom: 1px dashed var(--tb-fog); }
+  .yo-year th, .yo-year td { border: 0; padding: 0; }
+  .yo-year .yo-year__n { display: inline; font-size: 24px; margin-right: 8px; width: auto; }
+  .yo-year .yo-year__dates { display: inline; }
+  .yo-year tr.yo-now { border: 2px solid var(--tb-slate); border-left: 4px solid var(--tb-copper); padding: 10px 8px; background: var(--tb-bare); }
+  .yo-year tr.yo-now td, .yo-year tr.yo-now th { border: 0; background: transparent; padding: 0; }
+  .yo-seasons { grid-template-columns: 1fr; }
+  .yo-doors { grid-template-columns: 1fr; gap: 18px; }
+  .tb-slips { grid-template-columns: 1fr; gap: 14px; }
+  .tb-atwork { grid-template-columns: 1fr; max-width: 300px; margin-left: auto; margin-right: auto; }
+  .yo-doors b { font-size: 25px; }
+  .yo-thisweek > * { margin-left: 14px; margin-right: 14px; }
+  .yo-thisweek__kicker { margin-left: 14px; margin-right: 14px; }
+  .yo-thisweek__tea { font-size: 30px; }
+  .yo-ccard__frame { padding: 10px 10px 8px; }
+  .yo-ccard__name { font-size: 25px; }
+  .yo-nums { grid-template-columns: repeat(3, 1fr); }
+  .yo-table { font-size: 15px; }
+  .yo-table tbody th { width: 3.6em; }
+}
+
+/* ---------- print (the counter sheet; the cream is dropped for ink only here) ---------- */
+@page { margin: 10mm; }
+@media print {
+  html, body.yo-body { background: #fff; }
+  .yo-bar, .yo-trail, .yo-foot, .yo-skip, .yo-noprint { display: none !important; }
+  .yo-main { max-width: none; padding: 0; }
+  .yo-seal { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .yo-sheet { display: block; margin: 0; }
+  .yo-sheet .yo-cut { width: 148mm; height: 105mm; margin: 0 auto 8mm; padding: 0; page-break-inside: avoid; break-inside: avoid; border-color: #999; }
+  .yo-sheet .yo-cut:nth-child(2n) { page-break-after: always; break-after: page; margin-bottom: 0; }
+  .yo-sheet .yo-cut::after { background: #fff; }
+  .yo-sheet .yo-ccard { height: 100%; padding: 2.5mm; background: #fff; }
+  .yo-sheet .yo-ccard__frame { height: 100%; padding: 2.2mm 3mm 1.6mm; display: flex; flex-direction: column; }
+  .yo-sheet .yo-ccard__top { font-size: 8pt; padding-bottom: 1mm; }
+  .yo-sheet .yo-ccard__name { font-size: 17pt; }
+  .yo-sheet .yo-ccard__nameRow { margin: 1.2mm 0; }
+  .yo-sheet .yo-ccard__draw { width: 20mm; height: 14mm; }
+  .yo-sheet .yo-nums { grid-template-columns: repeat(5, 1fr); margin-bottom: 1.6mm; }
+  .yo-sheet .yo-num { min-height: 13mm; padding: 1mm 0.5mm; }
+  .yo-sheet .yo-num b { font-size: 12pt; }
+  .yo-sheet .yo-num i, .yo-sheet .yo-num u { font-size: 7pt; }
+  .yo-sheet .yo-num span { font-size: 6pt; margin-top: .5mm; }
+  .yo-sheet .yo-steps { font-size: 9.5pt; line-height: 1.2; margin-bottom: 1.2mm; }
+  .yo-sheet .yo-pourit { font-size: 9.5pt; line-height: 1.2; margin-bottom: 1.2mm; padding-top: 1mm; }
+  .yo-sheet .yo-kitchen { font-size: 7.5pt; line-height: 1.15; margin-bottom: .8mm; }
+  .yo-sheet .yo-ccard__foot { margin-top: auto; font-size: 7.5pt; padding-top: 1mm; }
+  .yo-sheet .yo-ccard__hand { font-size: 11pt; }
+}
+
+/* ---------- second read: the pourer's name in its own face, tap heights, This week before opening ---------- */
+.yo-head .yo-pourer__title { font-family: var(--tb-name); letter-spacing: 0; }
+.yo-trail a { display: inline-flex; align-items: center; min-height: 44px; }
+.yo-week h3 a { display: inline-block; padding: 4px 0; }
+.yo-thisweek__tea a { display: inline-block; padding: 3px 0; }
+.tb-tw__grid:not(:has(.tb-tw__item:not([hidden]))) { grid-template-columns: minmax(0, var(--tb-card)); justify-content: center; }
