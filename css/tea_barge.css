@@ -231,6 +231,17 @@ a.yo-label__open {
   top: -14px; right: -14px; bottom: auto;
   width: 72px; height: 72px; font-size: 14px; line-height: 1.05;
 }
+/* the fold (Dec 24): the first screen holds the bar, the whole header label and the whole painting, and nothing below it.
+   74px = the bar and the gap above the label, less 12px so the next label's shadow stays below too;
+   352px = everything on that screen but the painting; 4 / 3 = the tallest season's painting. */
+@media (min-width: 900px) {
+  .tb-head { min-height: calc(100vh - 74px); min-height: calc(100svh - 74px); }
+  .tb-head .tb-print {
+    max-width: max(320px, calc((100vh - 352px) * 4 / 3 + 32px));
+    max-width: max(320px, calc((100svh - 352px) * 4 / 3 + 32px));
+    margin-left: auto; margin-right: auto;
+  }
+}
 
 /* ---------- a painting is a print mounted in a label (site map 2.5) ---------- */
 .tb-print { margin: 0; }
@@ -529,6 +540,16 @@ a.yo-label__open {
 .tb-whopours a { display: inline-flex; align-items: center; min-height: 44px; }
 .tb-slips__wide { grid-column: 1 / -1; }
 .yo-label.tb-slot--will-standing { max-width: 520px; margin-top: 8px; margin-bottom: 28px; }
+/* the fold (Dec 24): the first screen holds the bar, the title and the whole portrait in its frame, and nothing below it.
+   398px = everything on that screen but the portrait; .75 = the portrait is 3 wide to 4 tall; 932px = where the frame ends at its full size. */
+@media (min-width: 900px) {
+  .yo-label.tb-slot--will-standing {
+    max-width: clamp(240px, calc((100vh - 398px) * .75 + 104px), 520px);
+    max-width: clamp(240px, calc((100svh - 398px) * .75 + 104px), 520px);
+    margin-bottom: max(28px, calc(100vh - 932px));
+    margin-bottom: max(28px, calc(100svh - 932px));
+  }
+}
 .tb-atwork { list-style: none; padding: 0; margin: 30px 0 10px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: center; }
 .tb-atwork .yo-label { margin: 0; padding: 7px; }
 .tb-atwork .yo-label__frame { padding: 0; border-width: 1px; outline-offset: 3px; }
