@@ -395,6 +395,7 @@ a.yo-label__open {
 .yo-doors b { display: block; font-family: var(--tb-name); font-weight: 400; font-size: 28px; line-height: 1.1; color: var(--tb-night); padding-bottom: 6px; border-bottom: 1px solid var(--tb-slate); }
 .yo-doors span { display: block; margin-top: 6px; font-style: italic; color: var(--tb-ink-soft); font-size: 17px; line-height: 1.35; }
 .yo-kettle { text-align: center; font-family: var(--tb-hand); font-size: 22px; color: var(--tb-slate); margin: 34px 0 0; }
+.yo-thisweek .yo-kettle { font-size: 21px; line-height: 1.3; color: var(--tb-night); margin: 12px 24px 14px; text-wrap: balance; }
 
 .yo-lanternfoot { text-align: center; margin: 24px auto 0; max-width: 28em; }
 .yo-lanternfoot a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
